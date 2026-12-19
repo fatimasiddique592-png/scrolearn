@@ -1,0 +1,3161 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earn-Your-Screen – ScrollEarn: Time Habit Swap Tracker</title>
+  <style>
+    :root {
+      --bg: #f1f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fbfc;
+      --border: #dfeaef;
+      --text: #0f172a;
+      --text-muted: #5b6b7f;
+      --green: #10b981;
+      --green-dark: #059669;
+      --green-soft: #e6f9f1;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --blue-soft: #e6f4fe;
+      --teal: #0d9488;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --red: #ef4444;
+      --red-soft: #fee2e2;
+      --gradient: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+      --gradient-soft: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 100%);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button:disabled, input:disabled, select:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--gradient);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--teal);
+      font-weight: 600;
+      display: block;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--gradient-soft);
+      color: var(--blue-dark);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      width: 22px;
+      text-align: center;
+    }
+
+    .sidebar-user {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gradient);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .user-meta strong {
+      display: block;
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      margin-top: 2px;
+    }
+
+    .role-badge.parent {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    /* Main Content */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-left p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gradient-soft);
+      border: 1px solid #bde5d8;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--green-dark);
+      cursor: pointer;
+    }
+
+    .wallet-pill.running {
+      background: var(--amber-soft);
+      border-color: #fcd34d;
+      color: #b45309;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .content {
+      padding: 24px 28px;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    /* Cards & Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* KPI Stat Cards */
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--green);
+    }
+
+    .stat-card.blue::after { background: var(--blue); }
+    .stat-card.teal::after { background: var(--gradient); }
+    .stat-card.amber::after { background: var(--amber); }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .stat-foot {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: var(--gradient);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow-md);
+      flex-wrap: wrap;
+    }
+
+    .hero-banner h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .hero-banner p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      max-width: 580px;
+    }
+
+    .goal-box {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      min-width: 240px;
+    }
+
+    .goal-box-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-track.dark {
+      background: #e6eff4;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.gradient {
+      background: var(--gradient);
+    }
+
+    /* Habits List */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      transition: all 0.18s ease;
+    }
+
+    .habit-item.completed {
+      background: var(--green-soft);
+      border-color: #a7f3d0;
+    }
+
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .habit-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .habit-info h4 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .habit-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .reward-tag {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cat-tag {
+      background: #eef2f6;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .habit-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Timer Widget */
+    .timer-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 10px 0;
+    }
+
+    .timer-ring-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: grid;
+      place-items: center;
+    }
+
+    .timer-ring-box svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .timer-center {
+      position: relative;
+      z-index: 2;
+    }
+
+    .timer-digits {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Charts */
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(42px, 1fr));
+      gap: 10px;
+      align-items: end;
+      height: 205px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 145px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .bar-num {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .bar {
+      width: 16px;
+      border-radius: 6px 6px 0 0;
+      transition: height 0.35s ease;
+      position: relative;
+      min-height: 2px;
+    }
+
+    .bar.earned { background: var(--green); }
+    .bar.used { background: var(--blue); }
+    .bar.zero { opacity: 0.25; }
+
+    .bar-day {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Streak Row */
+    .streak-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .streak-day {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 4px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .streak-day.hit {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: var(--green-dark);
+    }
+
+    .streak-day .flame {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 3px;
+    }
+
+    /* Category Bars */
+    .cat-row {
+      margin-bottom: 12px;
+    }
+
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    /* Activity Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .feed-plus { color: var(--green-dark); font-weight: 700; }
+    .feed-minus { color: var(--blue-dark); font-weight: 700; }
+
+    /* Family Cards */
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .member-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .member-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .member-card.selected {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    /* Forms & Modals */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 470px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-close {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 100%);
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--blue-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: slideIn 0.22s ease;
+    }
+
+    .toast.success { border-left: 4px solid var(--green); }
+    .toast.info { border-left: 4px solid var(--blue); }
+    .toast.warn { border-left: 4px solid var(--amber); }
+
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .main-area {
+        padding-bottom: 84px;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+      .content {
+        padding: 16px;
+      }
+      .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        padding: 6px 4px;
+        z-index: 40;
+      }
+      .mobile-nav-btn {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        padding: 6px 2px;
+        cursor: pointer;
+      }
+      .mobile-nav-btn.active {
+        color: var(--blue-dark);
+      }
+      .mobile-nav-btn span:first-child {
+        font-size: 1.15rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-value { font-size: 1.4rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .habit-item { flex-direction: column; align-items: flex-start; }
+      .habit-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN (Shown when logged out) -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="brand" style="border-bottom: none; padding-bottom: 10px; margin-bottom: 6px; justify-content: center;">
+        <div class="brand-logo">SE</div>
+        <div class="brand-text">
+          <h1>Earn-Your-Screen</h1>
+          <span>ScrollEarn: Time Habit Swap Tracker</span>
+        </div>
+      </div>
+      <p style="text-align:center; color: var(--text-muted); font-size: 0.86rem; margin-bottom: 18px;">
+        Swap mindless scrolling for real-world wins and earn guilt-free screen time.
+      </p>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLoginBtn">Log In</button>
+        <button class="tab-btn" id="tabRegisterBtn">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <input type="text" id="loginIdentity" class="form-control" placeholder="e.g. alex or sarah@riverafamily.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Enter password (demo: 1234)" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Log In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" class="form-control" placeholder="Jordan Lee" required />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="regRole" class="form-control">
+              <option value="student">Student</option>
+              <option value="parent">Parent</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" class="form-control" placeholder="jordan" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="jordan@example.com" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Min 4 chars" minlength="4" required />
+          </div>
+          <div class="form-group">
+            <label>Family Name</label>
+            <input type="text" id="regFamily" class="form-control" value="Rivera Family" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Create Account & Start</button>
+      </form>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <div style="font-size:0.78rem; color: var(--text-muted); text-align:center; margin-bottom:10px; font-weight:600;">
+          Quick Demo Logins (Pre-loaded with Sample Data)
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="demoStudentBtn">🎓 Alex (Student)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="demoParentBtn">🏡 Sarah (Parent)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-logo">SE</div>
+          <div class="brand-text">
+            <h1>Earn-Your-Screen</h1>
+            <span>ScrollEarn Tracker</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="sidebarNav">
+          <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">🏠</span> Dashboard</button>
+          <button class="nav-btn" data-view="habits"><span class="nav-icon">✅</span> Habit Swap</button>
+          <button class="nav-btn" data-view="wallet"><span class="nav-icon">⏱️</span> Screen Wallet</button>
+          <button class="nav-btn" data-view="stats"><span class="nav-icon">📊</span> Stats & Streaks</button>
+          <button class="nav-btn" data-view="family"><span class="nav-icon">👨‍👩‍👧‍👦</span> Family Hub</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="user-chip">
+          <div class="avatar" id="sideAvatar">AR</div>
+          <div class="user-meta">
+            <strong id="sideUserName">Alex Rivera</strong>
+            <span class="role-badge" id="sideRoleBadge">Student</span>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button class="btn btn-outline btn-sm" id="switchAccountBtn">Switch</button>
+          <button class="btn btn-outline btn-sm" id="logoutBtn">Log Out</button>
+        </div>
+        <button class="btn btn-outline btn-sm" id="resetDemoBtn" style="font-size:0.74rem;">↺ Reset Sample Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="viewTitle">Dashboard</h2>
+          <p id="viewSubtitle">Earn screen time by completing positive daily habits</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="wallet-pill" id="topbarWalletPill" title="Go to Screen-Time Wallet">
+            <span>⏱️</span>
+            <span id="topbarWalletText">40 min left</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="quickAddHabitBtn">+ New Habit</button>
+          <button class="btn btn-outline btn-sm" id="mobileSwitchBtn">👤 Account</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="hero-banner">
+            <div>
+              <h3 id="heroGreeting">Hey Alex, ready to swap scroll time?</h3>
+              <p id="heroMessage">Complete productive habits below to unlock screen minutes in your wallet. Stay under your daily family cap to keep your streak alive!</p>
+            </div>
+            <div class="goal-box">
+              <div class="goal-box-top">
+                <span>🎯 Daily Earn Goal</span>
+                <span id="heroGoalText">55 / 60 min</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="heroGoalBar" style="width: 92%"></div>
+              </div>
+              <div style="font-size:0.74rem; opacity:0.9; margin-top:6px;" id="heroCapNote">Daily Cap: 120 min max</div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid-4">
+            <div class="stat-card">
+              <div class="stat-top"><span>Earned Today</span><span>🌟</span></div>
+              <div class="stat-value" id="statEarned">55 min</div>
+              <div class="stat-foot" id="statEarnedSub">3 habits completed</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-top"><span>Used Today</span><span>📱</span></div>
+              <div class="stat-value" id="statUsed">15 min</div>
+              <div class="stat-foot" id="statUsedSub">Daily limit: 120 min</div>
+            </div>
+            <div class="stat-card teal">
+              <div class="stat-top"><span>Remaining Wallet</span><span>⏱️</span></div>
+              <div class="stat-value" id="statRemaining">40 min</div>
+              <div class="stat-foot" id="statRemainingSub">Ready to spend</div>
+            </div>
+            <div class="stat-card amber">
+              <div class="stat-top"><span>Habit Streak</span><span>🔥</span></div>
+              <div class="stat-value" id="statStreak">5 days</div>
+              <div class="stat-foot" id="statBestStreak">Best: 9 days</div>
+            </div>
+          </div>
+
+          <div class="grid-main">
+            <!-- Today's Habit Quick Tracker -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">✅ Today's Habit Swaps</div>
+                  <div class="card-subtitle">Tap Complete to earn screen-time minutes instantly</div>
+                </div>
+                <button class="btn btn-outline btn-sm" data-goto="habits">Manage All</button>
+              </div>
+              <div class="habit-list" id="dashHabitList"></div>
+            </div>
+
+            <!-- Quick Screen Wallet Widget -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">⏱️ Screen-Time Wallet</div>
+                  <div class="card-subtitle">Start a live countdown when using screens</div>
+                </div>
+                <button class="btn btn-outline btn-sm" data-goto="wallet">Full Timer</button>
+              </div>
+
+              <div style="background: var(--gradient-soft); border-radius: 12px; padding: 16px; text-align:center; margin-bottom: 14px;">
+                <div style="font-size:0.8rem; color: var(--text-muted); font-weight:600;">Available Balance</div>
+                <div style="font-size: 2rem; font-weight: 800; color: var(--blue-dark);" id="dashWalletBalance">40 min</div>
+                <div style="font-size: 0.78rem; color: var(--green-dark); font-weight:600;" id="dashCapRemaining">105 min remaining under parent daily limit</div>
+              </div>
+
+              <div id="dashMiniTimerStatus" style="margin-bottom: 12px;"></div>
+
+              <div class="form-group">
+                <label>What are you using screen time for?</label>
+                <select id="dashAppSelect" class="form-control">
+                  <option value="YouTube">YouTube</option>
+                  <option value="Gaming">Gaming</option>
+                  <option value="TikTok / Reels">TikTok / Reels</option>
+                  <option value="Streaming / TV">Streaming / TV</option>
+                  <option value="Social Chat">Social Chat</option>
+                </select>
+              </div>
+
+              <div class="preset-row" style="margin-bottom: 12px;">
+                <button class="btn btn-blue btn-sm quick-start-btn" data-mins="10">▶ 10 min</button>
+                <button class="btn btn-blue btn-sm quick-start-btn" data-mins="15">▶ 15 min</button>
+                <button class="btn btn-blue btn-sm quick-start-btn" data-mins="30">▶ 30 min</button>
+              </div>
+
+              <div class="card-subtitle" style="text-align:center;">
+                Stopping early refunds unused minutes back to your wallet!
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Progress Chart + Recent Log -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">📈 7-Day Earned vs Used</div>
+                  <div class="card-subtitle">Minutes earned from habits vs screen minutes used</div>
+                </div>
+              </div>
+              <div class="chart-box" id="dashWeeklyChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">📝 Recent Activity Feed</div>
+                  <div class="card-subtitle">Automatic log of earned & used minutes</div>
+                </div>
+              </div>
+              <div class="feed-list" id="dashFeedList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: HABIT SWAP -->
+        <section id="view-habits" class="view-section hidden">
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🎯 Customize & Complete Habits</div>
+                <div class="card-subtitle">Create productive activities with custom screen-time rewards</div>
+              </div>
+              <button class="btn btn-primary" id="openNewHabitModalBtn">+ Add Activity</button>
+            </div>
+
+            <div class="filter-row" id="habitCategoryFilters">
+              <button class="pill-btn active" data-cat="All">All</button>
+              <button class="pill-btn" data-cat="Study">📚 Study</button>
+              <button class="pill-btn" data-cat="Fitness">🏃 Fitness</button>
+              <button class="pill-btn" data-cat="Chores">🧹 Chores</button>
+              <button class="pill-btn" data-cat="Creative">🎨 Creative</button>
+            </div>
+
+            <div class="habit-list" id="fullHabitList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">💡 Quick Habit Swap Ideas</div>
+                <div class="card-subtitle">One-click add popular scroll-replacement habits</div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;" id="habitTemplates"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SCREEN WALLET -->
+        <section id="view-wallet" class="view-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">⏱️ Live Screen-Time Timer</div>
+                  <div class="card-subtitle">Countdown timer deducts minutes accurately as you use them</div>
+                </div>
+                <label style="font-size:0.8rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                  <input type="checkbox" id="soundToggle" checked /> 🔔 Sound
+                </label>
+              </div>
+
+              <div class="timer-wrapper">
+                <div class="timer-ring-box">
+                  <svg width="210" height="210" viewBox="0 0 210 210">
+                    <circle cx="105" cy="105" r="92" stroke="#e2eef4" stroke-width="12" fill="none" />
+                    <circle id="timerProgressCircle" cx="105" cy="105" r="92" stroke="url(#timerGrad)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="0" />
+                    <defs>
+                      <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#10b981" />
+                        <stop offset="100%" stop-color="#0284c7" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="timer-center">
+                    <div class="timer-digits" id="timerDisplay">00:00</div>
+                    <div class="timer-label" id="timerStateLabel">Ready to start</div>
+                  </div>
+                </div>
+
+                <div style="width:100%; max-width:340px;">
+                  <div class="form-row" style="margin-bottom: 10px;">
+                    <select id="walletAppSelect" class="form-control">
+                      <option value="YouTube">YouTube</option>
+                      <option value="Gaming">Gaming</option>
+                      <option value="TikTok / Reels">TikTok / Reels</option>
+                      <option value="Streaming / TV">Streaming / TV</option>
+                      <option value="Social Media">Social Media</option>
+                    </select>
+                    <input type="number" id="walletCustomMins" class="form-control" min="1" max="180" value="15" placeholder="Minutes" />
+                  </div>
+
+                  <div class="preset-row" style="margin-bottom: 14px;">
+                    <button class="pill-btn timer-preset-btn" data-mins="5">5m</button>
+                    <button class="pill-btn timer-preset-btn" data-mins="10">10m</button>
+                    <button class="pill-btn timer-preset-btn" data-mins="15">15m</button>
+                    <button class="pill-btn timer-preset-btn" data-mins="30">30m</button>
+                    <button class="pill-btn" id="useMaxTimerBtn">Use Max</button>
+                  </div>
+
+                  <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="startTimerBtn">▶ Start Session</button>
+                    <button class="btn btn-outline hidden" id="pauseTimerBtn">⏸ Pause</button>
+                    <button class="btn btn-green hidden" id="resumeTimerBtn">▶ Resume</button>
+                    <button class="btn btn-danger hidden" id="stopTimerBtn">⏹ Stop & Refund Unused</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">💳 Wallet Breakdown</div>
+                  <div class="card-subtitle">Real-time math from your habits & family rules</div>
+                </div>
+              </div>
+
+              <div style="display:grid; gap:12px; margin-bottom:18px;">
+                <div class="feed-item"><span>🌟 Earned Today</span><strong class="feed-plus" id="walletEarnedVal">55 min</strong></div>
+                <div class="feed-item"><span>🎁 Bonus / Adjustments</span><strong class="feed-plus" id="walletBonusVal">0 min</strong></div>
+                <div class="feed-item"><span>📱 Used Today</span><strong class="feed-minus" id="walletUsedVal">15 min</strong></div>
+                <div class="feed-item" style="background:var(--gradient-soft); border-color:#a7f3d0;">
+                  <span><strong>⏱️ Remaining Spendable</strong></span>
+                  <strong style="font-size:1.1rem; color:var(--green-dark);" id="walletRemVal">40 min</strong>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 18px;">
+                <div class="cat-row-top">
+                  <span>Parent Daily Screen Limit</span>
+                  <span id="walletCapText">15 / 120 min used</span>
+                </div>
+                <div class="progress-track dark">
+                  <div class="progress-fill gradient" id="walletCapBar" style="width: 12%"></div>
+                </div>
+              </div>
+
+              <div style="padding-top:14px; border-top:1px solid var(--border);">
+                <div class="card-title" style="font-size:0.92rem; margin-bottom:10px;">📝 Log Past Screen Time</div>
+                <div class="form-row">
+                  <input type="text" id="manualAppInput" class="form-control" placeholder="App (e.g. YouTube)" />
+                  <input type="number" id="manualMinsInput" class="form-control" min="1" max="180" placeholder="Minutes" />
+                </div>
+                <button class="btn btn-outline btn-sm" id="logManualScreenBtn" style="margin-top:8px; width:100%;">Deduct Minutes from Wallet</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📜 Recent Screen & Habit Transactions</div>
+                <div class="card-subtitle">Complete history of earned and spent screen minutes</div>
+              </div>
+            </div>
+            <div class="feed-list" id="walletHistoryList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: STATS & STREAKS -->
+        <section id="view-stats" class="view-section hidden">
+          <div class="grid-4" id="statsSummaryGrid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">🔥 7-Day Streak Tracker</div>
+                  <div class="card-subtitle">Complete at least 1 habit daily to maintain your streak</div>
+                </div>
+                <button class="btn btn-outline btn-sm" id="editGoalBtn">🎯 Edit Daily Goal</button>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; background:var(--amber-soft); padding:14px; border-radius:12px; margin-bottom:10px;">
+                <div>
+                  <div style="font-size:0.8rem; color:#92400e; font-weight:700;">Current Streak</div>
+                  <div style="font-size:1.6rem; font-weight:800; color:#b45309;" id="statsCurrentStreak">5 Days 🔥</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.8rem; color:#92400e; font-weight:700;">All-Time Best</div>
+                  <div style="font-size:1.25rem; font-weight:800; color:#b45309;" id="statsBestStreak">9 Days 🏆</div>
+                </div>
+              </div>
+              <div class="streak-week" id="streakWeekGrid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">🧩 Habit Category Breakdown</div>
+                  <div class="card-subtitle">Where your earned screen minutes come from this week</div>
+                </div>
+              </div>
+              <div id="categoryBreakdown"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📊 Weekly Screen-Time Balance Chart</div>
+                <div class="card-subtitle">Last 7 days comparison of Earned Minutes vs Used Minutes</div>
+              </div>
+            </div>
+            <div class="chart-box" id="statsWeeklyChart"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: FAMILY HUB -->
+        <section id="view-family" class="view-section hidden">
+          <div class="card" style="margin-bottom:20px; background: var(--gradient-soft); border-color:#bde5d8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div class="card-title">🏡 <span id="familyTitleName">Rivera Family</span> Dashboard</div>
+                <div class="card-subtitle" id="familySubtitle">Parents can monitor student progress, set daily screen limits, and award bonus minutes.</div>
+              </div>
+              <div id="parentLockStatus"></div>
+            </div>
+          </div>
+
+          <div class="family-grid" id="familyMembersGrid"></div>
+
+          <div class="grid-2" id="parentControlsSection">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">⚙️ Parent Limits & Rewards</div>
+                  <div class="card-subtitle" id="selectedChildLabel">Managing: Alex Rivera</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Select Member</label>
+                <select id="parentChildSelect" class="form-control"></select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Daily Max Screen Limit (min)</label>
+                  <input type="number" id="parentMaxCapInput" class="form-control" min="15" max="360" />
+                </div>
+                <div class="form-group">
+                  <label>Daily Habit Earn Goal (min)</label>
+                  <input type="number" id="parentDailyGoalInput" class="form-control" min="15" max="240" />
+                </div>
+              </div>
+
+              <button class="btn btn-primary" id="saveParentLimitsBtn" style="width:100%; margin-bottom:18px;">Save Daily Limits</button>
+
+              <div style="padding-top:14px; border-top:1px solid var(--border);">
+                <div class="card-title" style="font-size:0.92rem; margin-bottom:10px;">🎁 Award or Adjust Bonus Minutes</div>
+                <div class="form-row">
+                  <input type="number" id="bonusMinutesInput" class="form-control" value="15" min="1" max="180" placeholder="Minutes" />
+                  <input type="text" id="bonusReasonInput" class="form-control" placeholder="Reason (e.g. Helped cook)" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                  <button class="btn btn-green btn-sm" id="awardBonusBtn">+ Award Bonus</button>
+                  <button class="btn btn-danger btn-sm" id="deductBonusBtn">- Deduct Minutes</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">🏆 Family Weekly Leaderboard & Feed</div>
+                  <div class="card-subtitle">Monitor habits swapped across the family</div>
+                </div>
+                <button class="btn btn-outline btn-sm" id="addFamilyMemberBtn">+ Add Member</button>
+              </div>
+              <div id="familyLeaderboard" style="margin-bottom: 16px;"></div>
+              <div class="card-title" style="font-size:0.9rem; margin-bottom:8px;">Recent Member Activity</div>
+              <div class="feed-list" id="familyChildFeed" style="max-height:210px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-btn active" data-view="dashboard"><span>🏠</span><span>Home</span></button>
+    <button class="mobile-nav-btn" data-view="habits"><span>✅</span><span>Habits</span></button>
+    <button class="mobile-nav-btn" data-view="wallet"><span>⏱️</span><span>Wallet</span></button>
+    <button class="mobile-nav-btn" data-view="stats"><span>📊</span><span>Stats</span></button>
+    <button class="mobile-nav-btn" data-view="family"><span>👨‍👩‍👧‍👦</span><span>Family</span></button>
+  </nav>
+
+  <!-- MODAL: ADD / EDIT HABIT -->
+  <div class="modal-backdrop" id="habitModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="habitModalTitle">Add Custom Habit</h3>
+        <button class="modal-close" data-close="habitModal">✕</button>
+      </div>
+      <form id="habitForm">
+        <input type="hidden" id="habitEditId" />
+        <div class="form-group">
+          <label>Habit Name</label>
+          <input type="text" id="habitNameInput" class="form-control" placeholder="e.g. Read 20 pages of a book" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="habitCatInput" class="form-control">
+              <option value="Study">Study</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Chores">Chores</option>
+              <option value="Creative">Creative</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Reward (Minutes)</label>
+            <input type="number" id="habitRewardInput" class="form-control" min="5" max="120" value="20" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Icon Emoji</label>
+          <select id="habitIconInput" class="form-control">
+            <option value="📚">📚 Books / Reading</option>
+            <option value="🧮">🧮 Math / Homework</option>
+            <option value="🏃">🏃 Running / Walk</option>
+            <option value="🧹">🧹 Chores / Clean</option>
+            <option value="🎸">🎸 Music / Instrument</option>
+            <option value="🎨">🎨 Art / Creative</option>
+            <option value="💻">💻 Coding / Learning</option>
+            <option value="🥗">🥗 Healthy Meal / Water</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="habitModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DAILY GOAL -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Set Daily Earn Goal</h3>
+        <button class="modal-close" data-close="goalModal">✕</button>
+      </div>
+      <form id="goalForm">
+        <div class="form-group">
+          <label>Target Minutes to Earn Daily</label>
+          <input type="number" id="dailyGoalInput" class="form-control" min="10" max="240" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update Daily Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PARENT PIN UNLOCK -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔒 Unlock Parent Controls</h3>
+        <button class="modal-close" data-close="pinModal">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+        Enter the Parent PIN to adjust daily screen limits or award bonus minutes.
+        <strong>(Demo PIN: 1234)</strong>
+      </p>
+      <form id="pinForm">
+        <div class="form-group">
+          <label>Parent PIN</label>
+          <input type="password" id="pinInput" class="form-control" placeholder="1234" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Controls</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD FAMILY MEMBER -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add Family Member</h3>
+        <button class="modal-close" data-close="memberModal">✕</button>
+      </div>
+      <form id="memberForm">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="memberNameInput" class="form-control" placeholder="e.g. Leo Rivera" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="memberUserInput" class="form-control" placeholder="leo" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="memberPassInput" class="form-control" value="1234" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Daily Screen Cap (min)</label>
+            <input type="number" id="memberCapInput" class="form-control" value="90" min="15" max="300" />
+          </div>
+          <div class="form-group">
+            <label>Daily Earn Goal (min)</label>
+            <input type="number" id="memberGoalInput" class="form-control" value="60" min="15" max="240" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add Student to Family</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCOUNT SWITCHER -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>👤 Switch Account</h3>
+        <button class="modal-close" data-close="accountModal">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
+        Switch between family profiles or log out to register a new account.
+      </p>
+      <div id="accountSwitchList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+      <button class="btn btn-outline" id="modalLogoutBtn" style="width:100%;">Log Out / Register New User</button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "scrollearn_db_v1";
+      const TIMER_KEY = "scrollearn_timer_v1";
+      let currentView = "dashboard";
+      let habitCategoryFilter = "All";
+      let selectedChildId = null;
+      let parentUnlocked = false;
+      let timerInterval = null;
+
+      /* ---------------- DATE HELPERS ---------------- */
+      function getDateKey(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function getOffsetDateKey(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return getDateKey(d);
+      }
+
+      function getDayShortLabel(dateKey) {
+        const [y, m, d] = dateKey.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString(undefined, { weekday: "short" });
+      }
+
+      function uid(prefix = "id") {
+        return prefix + "_" + Math.random().toString(36).slice(2, 9);
+      }
+
+      /* ---------------- INITIAL SAMPLE DATA ---------------- */
+      function createSeedData() {
+        const today = getDateKey();
+        const d1 = getOffsetDateKey(1);
+        const d2 = getOffsetDateKey(2);
+        const d3 = getOffsetDateKey(3);
+        const d4 = getOffsetDateKey(4);
+        const d5 = getOffsetDateKey(5);
+        const d6 = getOffsetDateKey(6);
+
+        const defaultHabitsAlex = [
+          { id: "h_1", title: "Read 20 pages (book or article)", category: "Study", reward: 20, icon: "📚" },
+          { id: "h_2", title: "Complete math / homework block", category: "Study", reward: 25, icon: "🧮" },
+          { id: "h_3", title: "30-min outdoor walk or sport", category: "Fitness", reward: 25, icon: "🏃" },
+          { id: "h_4", title: "Tidy desk & make bed", category: "Chores", reward: 10, icon: "🧹" },
+          { id: "h_5", title: "Practice guitar or drawing", category: "Creative", reward: 20, icon: "🎸" }
+        ];
+
+        const defaultHabitsMaya = [
+          { id: "hm_1", title: "Science flashcards (15 min)", category: "Study", reward: 20, icon: "📚" },
+          { id: "hm_2", title: "Bike ride or stretching", category: "Fitness", reward: 25, icon: "🏃" },
+          { id: "hm_3", title: "Feed pet & unload dishwasher", category: "Chores", reward: 15, icon: "🧹" },
+          { id: "hm_4", title: "Sketchbook / journaling", category: "Creative", reward: 20, icon: "🎨" }
+        ];
+
+        return {
+          currentUserId: "u_alex",
+          parentPin: "1234",
+          users: [
+            {
+              id: "u_alex",
+              name: "Alex Rivera",
+              username: "alex",
+              email: "alex@riverafamily.com",
+              password: "1234",
+              role: "student",
+              family: "Rivera Family",
+              dailyCap: 120,
+              dailyGoal: 60,
+              bestStreak: 9,
+              habits: defaultHabitsAlex,
+              completions: {
+                [today]: ["h_1", "h_2", "h_4"],
+                [d1]: ["h_1", "h_3", "h_5"],
+                [d2]: ["h_2", "h_4"],
+                [d3]: ["h_1", "h_2", "h_3"],
+                [d4]: ["h_3", "h_5"],
+                [d5]: [],
+                [d6]: ["h_1", "h_4"]
+              },
+              dailyStats: {
+                [today]: { earned: 55, used: 15, bonus: 0 },
+                [d1]: { earned: 65, used: 50, bonus: 0 },
+                [d2]: { earned: 35, used: 30, bonus: 10 },
+                [d3]: { earned: 70, used: 60, bonus: 0 },
+                [d4]: { earned: 45, used: 40, bonus: 0 },
+                [d5]: { earned: 0, used: 15, bonus: 15 },
+                [d6]: { earned: 30, used: 25, bonus: 0 }
+              },
+              logs: [
+                { id: "l_1", date: today, time: "08:20 AM", type: "earn", label: "Tidy desk & make bed", mins: 10 },
+                { id: "l_2", date: today, time: "03:45 PM", type: "earn", label: "Complete math / homework block", mins: 25 },
+                { id: "l_3", date: today, time: "04:15 PM", type: "spend", label: "YouTube session", mins: 15 },
+                { id: "l_4", date: today, time: "05:10 PM", type: "earn", label: "Read 20 pages (book or article)", mins: 20 }
+              ]
+            },
+            {
+              id: "u_maya",
+              name: "Maya Rivera",
+              username: "maya",
+              email: "maya@riverafamily.com",
+              password: "1234",
+              role: "student",
+              family: "Rivera Family",
+              dailyCap: 90,
+              dailyGoal: 50,
+              bestStreak: 7,
+              habits: defaultHabitsMaya,
+              completions: {
+                [today]: ["hm_1", "hm_3"],
+                [d1]: ["hm_2", "hm_4"],
+                [d2]: ["hm_1", "hm_2"]
+              },
+              dailyStats: {
+                [today]: { earned: 35, used: 10, bonus: 15 },
+                [d1]: { earned: 45, used: 35, bonus: 0 },
+                [d2]: { earned: 45, used: 40, bonus: 0 },
+                [d3]: { earned: 60, used: 50, bonus: 0 },
+                [d4]: { earned: 20, used: 20, bonus: 0 },
+                [d5]: { earned: 40, used: 30, bonus: 0 },
+                [d6]: { earned: 55, used: 45, bonus: 0 }
+              },
+              logs: [
+                { id: "lm_1", date: today, time: "09:00 AM", type: "earn", label: "Feed pet & unload dishwasher", mins: 15 },
+                { id: "lm_2", date: today, time: "03:30 PM", type: "bonus", label: "Parent bonus: Helped with groceries", mins: 15 },
+                { id: "lm_3", date: today, time: "04:00 PM", type: "spend", label: "Gaming session", mins: 10 },
+                { id: "lm_4", date: today, time: "05:00 PM", type: "earn", label: "Science flashcards (15 min)", mins: 20 }
+              ]
+            },
+            {
+              id: "u_sarah",
+              name: "Sarah Rivera",
+              username: "sarah",
+              email: "sarah@riverafamily.com",
+              password: "1234",
+              role: "parent",
+              family: "Rivera Family",
+              dailyCap: 120,
+              dailyGoal: 45,
+              bestStreak: 6,
+              habits: [
+                { id: "hp_1", title: "Screen-free family dinner", category: "Chores", reward: 20, icon: "🥗" },
+                { id: "hp_2", title: "Evening walk (25 min)", category: "Fitness", reward: 25, icon: "🏃" },
+                { id: "hp_3", title: "Read before bed", category: "Study", reward: 20, icon: "📚" }
+              ],
+              completions: {
+                [today]: ["hp_1"]
+              },
+              dailyStats: {
+                [today]: { earned: 20, used: 10, bonus: 0 },
+                [d1]: { earned: 45, used: 30, bonus: 0 },
+                [d2]: { earned: 45, used: 25, bonus: 0 }
+              },
+              logs: [
+                { id: "ls_1", date: today, time: "06:30 PM", type: "earn", label: "Screen-free family dinner", mins: 20 }
+              ]
+            }
+          ]
+        };
+      }
+
+      /* ---------------- STORAGE ---------------- */
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const seed = createSeedData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          return JSON.parse(raw);
+        } catch (e) {
+          const seed = createSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+      }
+
+      let db = loadDB();
+
+      function saveDB() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      }
+
+      function getCurrentUser() {
+        return db.users.find(u => u.id === db.currentUserId) || null;
+      }
+
+      function ensureDayRecord(user, dateKey = getDateKey()) {
+        if (!user.completions) user.completions = {};
+        if (!user.completions[dateKey]) user.completions[dateKey] = [];
+        if (!user.dailyStats) user.dailyStats = {};
+        if (!user.dailyStats[dateKey]) user.dailyStats[dateKey] = { earned: 0, used: 0, bonus: 0 };
+        if (!user.logs) user.logs = [];
+        return user.dailyStats[dateKey];
+      }
+
+      /* ---------------- WALLET MATH ---------------- */
+      function getWalletSummary(user, dateKey = getDateKey()) {
+        const rec = ensureDayRecord(user, dateKey);
+        const earned = Math.max(0, rec.earned || 0);
+        const bonus = rec.bonus || 0;
+        const used = Math.max(0, rec.used || 0);
+        const cap = user.dailyCap || 120;
+
+        const rawBalance = Math.max(0, earned + bonus - used);
+        const remainingUnderCap = Math.max(0, cap - used);
+        const spendable = Math.min(rawBalance, remainingUnderCap);
+
+        return {
+          earned,
+          bonus,
+          used,
+          cap,
+          rawBalance,
+          remainingUnderCap,
+          spendable
+        };
+      }
+
+      function calculateStreak(user) {
+        let streak = 0;
+        for (let i = 0; i < 60; i++) {
+          const dk = getOffsetDateKey(i);
+          const completedCount = (user.completions && user.completions[dk]) ? user.completions[dk].length : 0;
+          if (completedCount > 0) {
+            streak++;
+          } else {
+            if (i === 0) continue;
+            break;
+          }
+        }
+        if (streak > (user.bestStreak || 0)) {
+          user.bestStreak = streak;
+          saveDB();
+        }
+        return streak;
+      }
+
+      /* ---------------- TOAST & SOUND ---------------- */
+      function showToast(msg, type = "success") {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      function playChime() {
+        const soundEl = document.getElementById("soundToggle");
+        if (soundEl && !soundEl.checked) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } catch (e) {}
+      }
+
+      /* ---------------- HABIT ACTIONS ---------------- */
+      function toggleHabitCompletion(habitId) {
+        const user = getCurrentUser();
+        if (!user) return;
+        const today = getDateKey();
+        const dayStats = ensureDayRecord(user, today);
+        const habit = user.habits.find(h => h.id === habitId);
+        if (!habit) return;
+
+        const completedArr = user.completions[today];
+        const idx = completedArr.indexOf(habitId);
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        if (idx === -1) {
+          completedArr.push(habitId);
+          dayStats.earned += habit.reward;
+          user.logs.unshift({
+            id: uid("l"),
+            date: today,
+            time: nowTime,
+            type: "earn",
+            label: habit.title,
+            mins: habit.reward
+          });
+          calculateStreak(user);
+          saveDB();
+          showToast(`+${habit.reward} min earned for "${habit.title}"!`, "success");
+        } else {
+          completedArr.splice(idx, 1);
+          dayStats.earned = Math.max(0, dayStats.earned - habit.reward);
+          user.logs.unshift({
+            id: uid("l"),
+            date: today,
+            time: nowTime,
+            type: "undo",
+            label: `Undid: ${habit.title}`,
+            mins: habit.reward
+          });
+          saveDB();
+          showToast(`Removed "${habit.title}" (-${habit.reward} min)`, "info");
+        }
+        renderAll();
+      }
+
+      function spendScreenMinutes(mins, appLabel) {
+        const user = getCurrentUser();
+        if (!user || mins <= 0) return false;
+        const today = getDateKey();
+        const wallet = getWalletSummary(user, today);
+        if (mins > wallet.spendable) {
+          mins = wallet.spendable;
+        }
+        if (mins <= 0) {
+          showToast("No spendable screen minutes left! Complete a habit first.", "warn");
+          return false;
+        }
+        const dayStats = ensureDayRecord(user, today);
+        dayStats.used += mins;
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        user.logs.unshift({
+          id: uid("l"),
+          date: today,
+          time: nowTime,
+          type: "spend",
+          label: `${appLabel} session`,
+          mins
+        });
+        saveDB();
+        return true;
+      }
+
+      /* ---------------- COUNTDOWN TIMER ENGINE ---------------- */
+      function getTimerState() {
+        try {
+          const raw = localStorage.getItem(TIMER_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+      }
+
+      function saveTimerState(state) {
+        if (!state) localStorage.removeItem(TIMER_KEY);
+        else localStorage.setItem(TIMER_KEY, JSON.stringify(state));
+      }
+
+      function startScreenTimer(minutes, appLabel) {
+        const user = getCurrentUser();
+        if (!user) return false;
+
+        const existing = getTimerState();
+        if (existing && existing.userId === user.id) {
+          showToast("A session timer is already active or paused. Resume or stop it first.", "warn");
+          switchView("wallet");
+          return false;
+        }
+
+        const minsInput = Number(minutes);
+        if (!minsInput || minsInput <= 0) {
+          showToast("Please enter at least 1 minute to start a timer.", "warn");
+          return false;
+        }
+
+        const wallet = getWalletSummary(user);
+        if (wallet.spendable <= 0) {
+          showToast("Wallet empty! Complete a habit to earn screen minutes.", "warn");
+          return false;
+        }
+
+        let minsToRun = Math.floor(minsInput);
+        if (minsToRun > wallet.spendable) {
+          minsToRun = wallet.spendable;
+          showToast(`Adjusted to your available ${minsToRun} min balance.`, "info");
+        }
+
+        const ok = spendScreenMinutes(minsToRun, appLabel);
+        if (!ok) return false;
+
+        const totalSeconds = minsToRun * 60;
+        const state = {
+          userId: user.id,
+          appLabel,
+          totalSeconds,
+          remainingSeconds: totalSeconds,
+          isRunning: true,
+          lastTickAt: Date.now()
+        };
+        saveTimerState(state);
+        runTimerLoop();
+        renderAll();
+        showToast(`Started ${minsToRun} min timer for ${appLabel}`, "info");
+        return true;
+      }
+
+      function pauseScreenTimer() {
+        const st = getTimerState();
+        if (!st || !st.isRunning) return;
+        syncTimerElapsed(st);
+        st.isRunning = false;
+        saveTimerState(st);
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderTimerUI();
+        showToast("Timer paused", "info");
+      }
+
+      function resumeScreenTimer() {
+        const st = getTimerState();
+        if (!st || st.isRunning) return;
+        st.isRunning = true;
+        st.lastTickAt = Date.now();
+        saveTimerState(st);
+        runTimerLoop();
+        renderTimerUI();
+      }
+
+      function stopAndRefundTimer() {
+        const st = getTimerState();
+        if (!st) return;
+        if (st.isRunning) syncTimerElapsed(st);
+
+        const elapsedSecs = st.totalSeconds - st.remainingSeconds;
+        const unusedWholeMins = elapsedSecs < 5
+          ? Math.round(st.totalSeconds / 60)
+          : Math.floor(st.remainingSeconds / 60);
+
+        const user = db.users.find(u => u.id === st.userId);
+        if (user && unusedWholeMins > 0) {
+          const today = getDateKey();
+          const dayStats = ensureDayRecord(user, today);
+          dayStats.used = Math.max(0, dayStats.used - unusedWholeMins);
+          user.logs.unshift({
+            id: uid("l"),
+            date: today,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            type: "earn",
+            label: `Refunded unused ${st.appLabel} time`,
+            mins: unusedWholeMins
+          });
+          saveDB();
+          showToast(`Stopped! Refunded ${unusedWholeMins} unused min to wallet.`, "success");
+        } else {
+          showToast("Timer stopped.", "info");
+        }
+
+        saveTimerState(null);
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderAll();
+      }
+
+      function syncTimerElapsed(st) {
+        if (!st || !st.isRunning) return;
+        const now = Date.now();
+        const elapsed = Math.floor((now - st.lastTickAt) / 1000);
+        if (elapsed > 0) {
+          st.remainingSeconds = Math.max(0, st.remainingSeconds - elapsed);
+          st.lastTickAt = now;
+        }
+      }
+
+      function runTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          const st = getTimerState();
+          if (!st || !st.isRunning) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            return;
+          }
+          syncTimerElapsed(st);
+          if (st.remainingSeconds <= 0) {
+            saveTimerState(null);
+            clearInterval(timerInterval);
+            timerInterval = null;
+            playChime();
+            showToast(`⏰ Time's up for ${st.appLabel}! Swap another habit to earn more.`, "warn");
+            renderAll();
+          } else {
+            saveTimerState(st);
+            renderTimerUI();
+          }
+        }, 1000);
+      }
+
+      /* ---------------- RENDERING ---------------- */
+      function renderAll() {
+        const user = getCurrentUser();
+        if (!user) {
+          document.getElementById("authScreen").classList.remove("hidden");
+          document.getElementById("appShell").classList.add("hidden");
+          document.getElementById("mobileNav").classList.add("hidden");
+          return;
+        }
+
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        document.getElementById("mobileNav").classList.remove("hidden");
+
+        renderShellHeader(user);
+        renderDashboard(user);
+        renderHabitsView(user);
+        renderWalletView(user);
+        renderTimerUI();
+        renderStatsView(user);
+        renderFamilyView(user);
+      }
+
+      function renderShellHeader(user) {
+        const initials = user.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+        document.getElementById("sideAvatar").textContent = initials;
+        document.getElementById("sideUserName").textContent = user.name;
+        const badge = document.getElementById("sideRoleBadge");
+        badge.textContent = user.role === "parent" ? "Parent" : "Student";
+        badge.className = "role-badge" + (user.role === "parent" ? " parent" : "");
+
+        const titles = {
+          dashboard: ["Dashboard", "Your daily habit swap & screen-time overview"],
+          habits: ["Habit Swap Tracker", "Replace scrolling with productive habits & custom rewards"],
+          wallet: ["Screen-Time Wallet", "Spend your earned minutes with a live countdown timer"],
+          stats: ["Progress & Streaks", "Weekly charts, category breakdown & habit streaks"],
+          family: ["Family Hub", `${user.family} limits, monitoring & leaderboard`]
+        };
+        document.getElementById("viewTitle").textContent = titles[currentView][0];
+        document.getElementById("viewSubtitle").textContent = titles[currentView][1];
+
+        const wallet = getWalletSummary(user);
+        const st = getTimerState();
+        const pill = document.getElementById("topbarWalletPill");
+        const pillText = document.getElementById("topbarWalletText");
+        if (st && st.userId === user.id && st.isRunning) {
+          const mm = String(Math.floor(st.remainingSeconds / 60)).padStart(2, "0");
+          const ss = String(st.remainingSeconds % 60).padStart(2, "0");
+          pill.classList.add("running");
+          pillText.textContent = `${st.appLabel}: ${mm}:${ss}`;
+        } else {
+          pill.classList.remove("running");
+          pillText.textContent = `${wallet.spendable} min left`;
+        }
+      }
+
+      function createHabitRowHTML(habit, isDone, includeManageButtons) {
+        return `
+          <div class="habit-item ${isDone ? "completed" : ""}">
+            <div class="habit-left">
+              <div class="habit-icon">${habit.icon || "✅"}</div>
+              <div class="habit-info">
+                <h4>${escapeHTML(habit.title)}</h4>
+                <div class="habit-meta">
+                  <span class="reward-tag">+${habit.reward} min</span>
+                  <span class="cat-tag">${escapeHTML(habit.category)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="habit-actions">
+              <button class="btn btn-sm ${isDone ? "btn-outline" : "btn-green"} toggle-habit-btn" data-id="${habit.id}">
+                ${isDone ? "✓ Completed (Undo)" : "+ Complete"}
+              </button>
+              ${includeManageButtons ? `
+                <button class="btn btn-outline btn-sm edit-habit-btn" data-id="${habit.id}" title="Edit">✏️</button>
+                <button class="btn btn-danger btn-sm delete-habit-btn" data-id="${habit.id}" title="Delete">🗑</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDashboard(user) {
+        const today = getDateKey();
+        const wallet = getWalletSummary(user, today);
+        const completedIds = user.completions[today] || [];
+        const activeDoneCount = completedIds.filter(id => user.habits.some(h => h.id === id)).length;
+        const streak = calculateStreak(user);
+        const firstName = user.name.split(" ")[0];
+
+        document.getElementById("heroGreeting").textContent = `Hey ${firstName}, ready to swap scroll time?`;
+        const goalPct = Math.min(100, Math.round((wallet.earned / (user.dailyGoal || 60)) * 100));
+        document.getElementById("heroGoalText").textContent = `${wallet.earned} / ${user.dailyGoal} min`;
+        document.getElementById("heroGoalBar").style.width = `${goalPct}%`;
+        document.getElementById("heroCapNote").textContent = `Parent Daily Cap: ${wallet.cap} min max • ${wallet.remainingUnderCap} min cap left`;
+
+        document.getElementById("statEarned").textContent = `${wallet.earned} min`;
+        document.getElementById("statEarnedSub").textContent = `${activeDoneCount} of ${user.habits.length} habits today`;
+        document.getElementById("statUsed").textContent = `${wallet.used} min`;
+        document.getElementById("statUsedSub").textContent = `Daily limit: ${wallet.cap} min`;
+        document.getElementById("statRemaining").textContent = `${wallet.spendable} min`;
+        document.getElementById("statRemainingSub").textContent = wallet.spendable > 0 ? "Ready to use in wallet" : "Earn more by completing habits";
+        document.getElementById("statStreak").textContent = `${streak} day${streak === 1 ? "" : "s"}`;
+        document.getElementById("statBestStreak").textContent = `Best: ${user.bestStreak || streak} days`;
+
+        const dashList = document.getElementById("dashHabitList");
+        if (user.habits.length === 0) {
+          dashList.innerHTML = `<p class="card-subtitle">No habits yet. Click "+ New Habit" to add one!</p>`;
+        } else {
+          dashList.innerHTML = user.habits.slice(0, 5).map(h =>
+            createHabitRowHTML(h, completedIds.includes(h.id), false)
+          ).join("");
+        }
+
+        document.getElementById("dashWalletBalance").textContent = `${wallet.spendable} min`;
+        document.getElementById("dashCapRemaining").textContent = `${wallet.remainingUnderCap} min left under ${wallet.cap} min daily limit`;
+
+        renderWeeklyBarChart("dashWeeklyChart", user);
+        renderFeed("dashFeedList", user.logs.slice(0, 8));
+      }
+
+      function renderHabitsView(user) {
+        const today = getDateKey();
+        const completedIds = user.completions[today] || [];
+        const listEl = document.getElementById("fullHabitList");
+
+        const filtered = habitCategoryFilter === "All"
+          ? user.habits
+          : user.habits.filter(h => h.category === habitCategoryFilter);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<p class="card-subtitle">No habits in "${habitCategoryFilter}". Add one above!</p>`;
+        } else {
+          listEl.innerHTML = filtered.map(h =>
+            createHabitRowHTML(h, completedIds.includes(h.id), true)
+          ).join("");
+        }
+
+        const templates = [
+          { title: "No-phone morning (30 min)", category: "Chores", reward: 15, icon: "🥗" },
+          { title: "Duolingo / Language practice", category: "Study", reward: 15, icon: "💻" },
+          { title: "15-min stretch or yoga", category: "Fitness", reward: 15, icon: "🏃" },
+          { title: "Write or journal 1 page", category: "Creative", reward: 20, icon: "🎨" }
+        ];
+        document.getElementById("habitTemplates").innerHTML = templates.map((t, i) => `
+          <div class="habit-item" style="padding:10px 12px;">
+            <div>
+              <div style="font-weight:700; font-size:0.86rem;">${t.icon} ${t.title}</div>
+              <div style="font-size:0.76rem; color:var(--blue-dark); font-weight:700;">+${t.reward} min • ${t.category}</div>
+            </div>
+            <button class="btn btn-outline btn-sm add-template-btn" data-idx="${i}">+ Add</button>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".add-template-btn").forEach(btn => {
+          btn.onclick = () => {
+            const tpl = templates[Number(btn.dataset.idx)];
+            user.habits.push({ id: uid("h"), ...tpl });
+            saveDB();
+            showToast(`Added "${tpl.title}" (+${tpl.reward} min)`, "success");
+            renderAll();
+          };
+        });
+      }
+
+      function renderWalletView(user) {
+        const wallet = getWalletSummary(user);
+        document.getElementById("walletEarnedVal").textContent = `+${wallet.earned} min`;
+        document.getElementById("walletBonusVal").textContent = `${wallet.bonus >= 0 ? "+" : ""}${wallet.bonus} min`;
+        document.getElementById("walletUsedVal").textContent = `-${wallet.used} min`;
+        document.getElementById("walletRemVal").textContent = `${wallet.spendable} min`;
+        document.getElementById("walletCapText").textContent = `${wallet.used} / ${wallet.cap} min used`;
+
+        const capPct = Math.min(100, Math.round((wallet.used / wallet.cap) * 100));
+        document.getElementById("walletCapBar").style.width = `${capPct}%`;
+
+        renderFeed("walletHistoryList", user.logs.slice(0, 20));
+      }
+
+      function renderTimerUI() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const st = getTimerState();
+        const display = document.getElementById("timerDisplay");
+        const stateLbl = document.getElementById("timerStateLabel");
+        const circle = document.getElementById("timerProgressCircle");
+        const startBtn = document.getElementById("startTimerBtn");
+        const pauseBtn = document.getElementById("pauseTimerBtn");
+        const resumeBtn = document.getElementById("resumeTimerBtn");
+        const stopBtn = document.getElementById("stopTimerBtn");
+        const miniStatus = document.getElementById("dashMiniTimerStatus");
+
+        const circumference = 578;
+
+        if (st && st.userId === user.id) {
+          const mm = String(Math.floor(st.remainingSeconds / 60)).padStart(2, "0");
+          const ss = String(st.remainingSeconds % 60).padStart(2, "0");
+          display.textContent = `${mm}:${ss}`;
+          stateLbl.textContent = st.isRunning ? `Using: ${st.appLabel}` : `Paused (${st.appLabel})`;
+
+          const ratio = st.totalSeconds > 0 ? st.remainingSeconds / st.totalSeconds : 0;
+          circle.style.strokeDashoffset = circumference * (1 - ratio);
+
+          startBtn.classList.add("hidden");
+          stopBtn.classList.remove("hidden");
+          if (st.isRunning) {
+            pauseBtn.classList.remove("hidden");
+            resumeBtn.classList.add("hidden");
+          } else {
+            pauseBtn.classList.add("hidden");
+            resumeBtn.classList.remove("hidden");
+          }
+
+          miniStatus.innerHTML = `
+            <div style="background:var(--amber-soft); border:1px solid #fcd34d; border-radius:10px; padding:10px; text-align:center;">
+              <strong style="color:#92400e;">${st.isRunning ? "⏳ Active" : "⏸ Paused"}: ${escapeHTML(st.appLabel)} (${mm}:${ss})</strong>
+            </div>
+          `;
+        } else {
+          const rawVal = Number(document.getElementById("walletCustomMins").value);
+          const previewMins = rawVal > 0 ? Math.min(180, Math.floor(rawVal)) : 0;
+          display.textContent = `${String(previewMins).padStart(2, "0")}:00`;
+          stateLbl.textContent = "Ready to start";
+          circle.style.strokeDashoffset = 0;
+
+          startBtn.classList.remove("hidden");
+          pauseBtn.classList.add("hidden");
+          resumeBtn.classList.add("hidden");
+          stopBtn.classList.add("hidden");
+          miniStatus.innerHTML = "";
+        }
+
+        renderShellHeader(user);
+      }
+
+      function renderWeeklyBarChart(containerId, user) {
+        const days = [];
+        let maxVal = 60;
+        for (let i = 6; i >= 0; i--) {
+          const dk = getOffsetDateKey(i);
+          const rec = (user.dailyStats && user.dailyStats[dk]) || { earned: 0, used: 0 };
+          maxVal = Math.max(maxVal, rec.earned || 0, rec.used || 0);
+          days.push({ dk, label: i === 0 ? "Today" : getDayShortLabel(dk), earned: rec.earned || 0, used: rec.used || 0 });
+        }
+
+        const html = `
+          <div class="bar-chart">
+            ${days.map(d => {
+              const eh = d.earned > 0 ? Math.max(6, Math.round((d.earned / maxVal) * 122)) : 2;
+              const uh = d.used > 0 ? Math.max(6, Math.round((d.used / maxVal) * 122)) : 2;
+              return `
+                <div class="bar-col" title="${d.label}: Earned ${d.earned}m, Used ${d.used}m">
+                  <div class="bar-pair">
+                    <div class="bar-wrap">
+                      <span class="bar-num">${d.earned}</span>
+                      <div class="bar earned ${d.earned === 0 ? "zero" : ""}" style="height:${eh}px"></div>
+                    </div>
+                    <div class="bar-wrap">
+                      <span class="bar-num">${d.used}</span>
+                      <div class="bar used ${d.used === 0 ? "zero" : ""}" style="height:${uh}px"></div>
+                    </div>
+                  </div>
+                  <div class="bar-day">${d.label}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--green)"></i> Earned (min)</span>
+            <span><i class="dot" style="background:var(--blue)"></i> Screen Used (min)</span>
+          </div>
+        `;
+        document.getElementById(containerId).innerHTML = html;
+      }
+
+      function renderStatsView(user) {
+        let weekEarned = 0;
+        let weekUsed = 0;
+        let activeDays = 0;
+        for (let i = 0; i < 7; i++) {
+          const dk = getOffsetDateKey(i);
+          const rec = (user.dailyStats && user.dailyStats[dk]) || { earned: 0, used: 0 };
+          weekEarned += rec.earned || 0;
+          weekUsed += rec.used || 0;
+          if ((user.completions && user.completions[dk] && user.completions[dk].length > 0)) activeDays++;
+        }
+
+        const scrollSaved = Math.max(0, weekEarned - weekUsed);
+        document.getElementById("statsSummaryGrid").innerHTML = `
+          <div class="stat-card">
+            <div class="stat-top"><span>7-Day Earned</span><span>🌟</span></div>
+            <div class="stat-value">${weekEarned} min</div>
+            <div class="stat-foot">Avg ${Math.round(weekEarned / 7)} min/day</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-top"><span>7-Day Screen Used</span><span>📱</span></div>
+            <div class="stat-value">${weekUsed} min</div>
+            <div class="stat-foot">Avg ${Math.round(weekUsed / 7)} min/day</div>
+          </div>
+          <div class="stat-card teal">
+            <div class="stat-top"><span>Net Scroll Saved</span><span>🛡️</span></div>
+            <div class="stat-value">${scrollSaved} min</div>
+            <div class="stat-foot">Unspent productive edge</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-top"><span>Weekly Active Days</span><span>📅</span></div>
+            <div class="stat-value">${activeDays} / 7</div>
+            <div class="stat-foot">${Math.round((activeDays / 7) * 100)}% consistency</div>
+          </div>
+        `;
+
+        const streak = calculateStreak(user);
+        document.getElementById("statsCurrentStreak").textContent = `${streak} Day${streak === 1 ? "" : "s"} 🔥`;
+        document.getElementById("statsBestStreak").textContent = `${user.bestStreak || streak} Days 🏆`;
+
+        const streakDays = [];
+        for (let i = 6; i >= 0; i--) {
+          const dk = getOffsetDateKey(i);
+          const count = (user.completions && user.completions[dk]) ? user.completions[dk].length : 0;
+          streakDays.push({ label: i === 0 ? "Today" : getDayShortLabel(dk), hit: count > 0, count });
+        }
+        document.getElementById("streakWeekGrid").innerHTML = streakDays.map(s => `
+          <div class="streak-day ${s.hit ? "hit" : ""}">
+            <span class="flame">${s.hit ? "🔥" : "⚪"}</span>
+            <div>${s.label}</div>
+          </div>
+        `).join("");
+
+        const catTotals = { Study: 0, Fitness: 0, Chores: 0, Creative: 0 };
+        for (let i = 0; i < 7; i++) {
+          const dk = getOffsetDateKey(i);
+          const ids = (user.completions && user.completions[dk]) || [];
+          ids.forEach(hid => {
+            const h = user.habits.find(item => item.id === hid);
+            if (h) catTotals[h.category] = (catTotals[h.category] || 0) + h.reward;
+          });
+        }
+        const totalCat = Object.values(catTotals).reduce((a, b) => a + b, 0) || 1;
+        document.getElementById("categoryBreakdown").innerHTML = Object.entries(catTotals).map(([cat, mins]) => {
+          const pct = Math.round((mins / totalCat) * 100);
+          return `
+            <div class="cat-row">
+              <div class="cat-row-top"><span>${cat}</span><span>${mins} min (${pct}%)</span></div>
+              <div class="progress-track dark">
+                <div class="progress-fill gradient" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        renderWeeklyBarChart("statsWeeklyChart", user);
+      }
+
+      function renderFamilyView(user) {
+        const familyMembers = db.users.filter(u => u.family === user.family);
+        const students = familyMembers.filter(u => u.role === "student");
+        document.getElementById("familyTitleName").textContent = user.family;
+
+        const isParentMode = user.role === "parent" || parentUnlocked;
+        const lockEl = document.getElementById("parentLockStatus");
+        if (isParentMode) {
+          lockEl.innerHTML = `<span class="role-badge parent" style="padding:6px 12px; font-size:0.8rem;">🔓 Parent Controls Active</span>`;
+        } else {
+          lockEl.innerHTML = `<button class="btn btn-blue btn-sm" id="unlockParentBtn">🔒 Unlock Parent Controls (PIN: 1234)</button>`;
+          document.getElementById("unlockParentBtn").onclick = () => openModal("pinModal");
+        }
+
+        const manageTargets = students.length > 0 ? students : familyMembers;
+        if (!selectedChildId || !manageTargets.find(s => s.id === selectedChildId)) {
+          selectedChildId = manageTargets[0] ? manageTargets[0].id : user.id;
+        }
+
+        document.getElementById("familyMembersGrid").innerHTML = familyMembers.map(m => {
+          const w = getWalletSummary(m);
+          const streak = calculateStreak(m);
+          const isSel = m.id === selectedChildId;
+          return `
+            <div class="member-card ${isSel ? "selected" : ""}" data-member-id="${m.id}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div class="user-chip">
+                  <div class="avatar">${m.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase()}</div>
+                  <div>
+                    <strong style="font-size:0.98rem;">${escapeHTML(m.name)}</strong>
+                    <span class="role-badge ${m.role === "parent" ? "parent" : ""}">${m.role}</span>
+                  </div>
+                </div>
+                <span style="font-weight:700; color:#b45309; font-size:0.85rem;">🔥 ${streak}d</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; background:var(--surface-soft); padding:10px; border-radius:10px; margin-bottom:10px;">
+                <div><div style="font-size:0.7rem; color:var(--text-muted);">Earned</div><strong style="color:var(--green-dark);">${w.earned}m</strong></div>
+                <div><div style="font-size:0.7rem; color:var(--text-muted);">Used</div><strong style="color:var(--blue-dark);">${w.used}m</strong></div>
+                <div><div style="font-size:0.7rem; color:var(--text-muted);">Left</div><strong>${w.spendable}m</strong></div>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+                <span>Daily Cap: <strong>${m.dailyCap}m</strong></span>
+                <span>Goal: <strong>${m.dailyGoal}m</strong></span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll(".member-card").forEach(card => {
+          card.onclick = () => {
+            const id = card.dataset.memberId;
+            if (manageTargets.some(t => t.id === id)) {
+              selectedChildId = id;
+              renderFamilyView(user);
+            }
+          };
+        });
+
+        const controlsSec = document.getElementById("parentControlsSection");
+        controlsSec.style.opacity = isParentMode ? "1" : "0.6";
+        controlsSec.querySelectorAll("input, select, button").forEach(el => {
+          el.disabled = !isParentMode;
+        });
+
+        const selEl = document.getElementById("parentChildSelect");
+        selEl.innerHTML = manageTargets.map(s => `<option value="${s.id}">${escapeHTML(s.name)}</option>`).join("");
+        selEl.value = selectedChildId;
+
+        const targetChild = db.users.find(u => u.id === selectedChildId) || user;
+        document.getElementById("selectedChildLabel").textContent = `Managing: ${targetChild.name}`;
+        document.getElementById("parentMaxCapInput").value = targetChild.dailyCap;
+        document.getElementById("parentDailyGoalInput").value = targetChild.dailyGoal;
+
+        const ranked = [...familyMembers].sort((a, b) => getWalletSummary(b).earned - getWalletSummary(a).earned);
+        document.getElementById("familyLeaderboard").innerHTML = ranked.map((m, idx) => {
+          const w = getWalletSummary(m);
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : "🥉";
+          return `
+            <div class="feed-item" style="margin-bottom:6px;">
+              <span>${medal} <strong>${escapeHTML(m.name)}</strong></span>
+              <span class="feed-plus">${w.earned} min earned today</span>
+            </div>
+          `;
+        }).join("");
+
+        renderFeed("familyChildFeed", targetChild.logs.slice(0, 8));
+      }
+
+      function renderFeed(containerId, logs) {
+        const el = document.getElementById(containerId);
+        if (!logs || logs.length === 0) {
+          el.innerHTML = `<p class="card-subtitle">No activity recorded yet.</p>`;
+          return;
+        }
+        el.innerHTML = logs.map(item => {
+          const isPositive = item.type === "earn" || item.type === "bonus";
+          const sign = isPositive ? "+" : "-";
+          const cls = isPositive ? "feed-plus" : "feed-minus";
+          const icon = item.type === "bonus" ? "🎁" : item.type === "spend" ? "📱" : item.type === "undo" ? "↩️" : "✅";
+          return `
+            <div class="feed-item">
+              <div>
+                <div style="font-weight:600;">${icon} ${escapeHTML(item.label)}</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${item.date} • ${item.time}</div>
+              </div>
+              <span class="${cls}">${sign}${item.mins} min</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ---------------- NAVIGATION & MODALS ---------------- */
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+        document.getElementById(`view-${view}`).classList.remove("hidden");
+
+        document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.view === view);
+        });
+        const user = getCurrentUser();
+        if (user) renderShellHeader(user);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function openAccountModal() {
+        const list = document.getElementById("accountSwitchList");
+        list.innerHTML = db.users.map(u => `
+          <button class="btn ${u.id === db.currentUserId ? "btn-primary" : "btn-outline"} switch-user-item" data-uid="${u.id}" style="justify-content:space-between;">
+            <span>${u.role === "parent" ? "🏡" : "🎓"} ${escapeHTML(u.name)} (${u.role})</span>
+            <span>${u.id === db.currentUserId ? "Active" : "Switch"}</span>
+          </button>
+        `).join("");
+
+        list.querySelectorAll(".switch-user-item").forEach(btn => {
+          btn.onclick = () => {
+            db.currentUserId = btn.dataset.uid;
+            parentUnlocked = false;
+            saveDB();
+            closeModal("accountModal");
+            switchView("dashboard");
+            renderAll();
+            showToast(`Switched to ${getCurrentUser().name}`, "info");
+          };
+        });
+        openModal("accountModal");
+      }
+
+      /* ---------------- EVENT LISTENERS ---------------- */
+      document.addEventListener("click", (e) => {
+        const navBtn = e.target.closest("[data-view]");
+        if (navBtn) {
+          switchView(navBtn.dataset.view);
+          return;
+        }
+        const gotoBtn = e.target.closest("[data-goto]");
+        if (gotoBtn) {
+          switchView(gotoBtn.dataset.goto);
+          return;
+        }
+        const closeBtn = e.target.closest("[data-close]");
+        if (closeBtn) {
+          closeModal(closeBtn.dataset.close);
+          return;
+        }
+        if (e.target.classList.contains("modal-backdrop")) {
+          e.target.classList.remove("open");
+          return;
+        }
+
+        const toggleHabitBtn = e.target.closest(".toggle-habit-btn");
+        if (toggleHabitBtn) {
+          toggleHabitCompletion(toggleHabitBtn.dataset.id);
+          return;
+        }
+
+        const editHabitBtn = e.target.closest(".edit-habit-btn");
+        if (editHabitBtn) {
+          const user = getCurrentUser();
+          const h = user.habits.find(item => item.id === editHabitBtn.dataset.id);
+          if (h) {
+            document.getElementById("habitModalTitle").textContent = "Edit Habit";
+            document.getElementById("habitEditId").value = h.id;
+            document.getElementById("habitNameInput").value = h.title;
+            document.getElementById("habitCatInput").value = h.category;
+            document.getElementById("habitRewardInput").value = h.reward;
+            document.getElementById("habitIconInput").value = h.icon;
+            openModal("habitModal");
+          }
+          return;
+        }
+
+        const delHabitBtn = e.target.closest(".delete-habit-btn");
+        if (delHabitBtn) {
+          const user = getCurrentUser();
+          user.habits = user.habits.filter(item => item.id !== delHabitBtn.dataset.id);
+          saveDB();
+          renderAll();
+          showToast("Habit deleted", "info");
+          return;
+        }
+
+        const quickStartBtn = e.target.closest(".quick-start-btn");
+        if (quickStartBtn) {
+          const app = document.getElementById("dashAppSelect").value;
+          const started = startScreenTimer(Number(quickStartBtn.dataset.mins), app);
+          if (started) {
+            document.getElementById("walletAppSelect").value = app;
+            switchView("wallet");
+          }
+          return;
+        }
+
+        const presetBtn = e.target.closest(".timer-preset-btn");
+        if (presetBtn) {
+          document.getElementById("walletCustomMins").value = presetBtn.dataset.mins;
+          renderTimerUI();
+        }
+      });
+
+      document.getElementById("habitCategoryFilters").addEventListener("click", (e) => {
+        const pill = e.target.closest(".pill-btn");
+        if (!pill) return;
+        habitCategoryFilter = pill.dataset.cat;
+        document.querySelectorAll("#habitCategoryFilters .pill-btn").forEach(b => b.classList.remove("active"));
+        pill.classList.add("active");
+        renderHabitsView(getCurrentUser());
+      });
+
+      function openNewHabitModal() {
+        document.getElementById("habitModalTitle").textContent = "Add Custom Habit";
+        document.getElementById("habitForm").reset();
+        document.getElementById("habitEditId").value = "";
+        document.getElementById("habitRewardInput").value = 20;
+        openModal("habitModal");
+      }
+      document.getElementById("quickAddHabitBtn").onclick = openNewHabitModal;
+      document.getElementById("openNewHabitModalBtn").onclick = openNewHabitModal;
+
+      document.getElementById("habitForm").onsubmit = (e) => {
+        e.preventDefault();
+        const user = getCurrentUser();
+        const editId = document.getElementById("habitEditId").value;
+        const payload = {
+          title: document.getElementById("habitNameInput").value.trim(),
+          category: document.getElementById("habitCatInput").value,
+          reward: Math.max(1, Number(document.getElementById("habitRewardInput").value)),
+          icon: document.getElementById("habitIconInput").value
+        };
+
+        if (editId) {
+          const idx = user.habits.findIndex(h => h.id === editId);
+          if (idx !== -1) {
+            const oldReward = user.habits[idx].reward;
+            const today = getDateKey();
+            if (user.completions && user.completions[today] && user.completions[today].includes(editId)) {
+              const dayStats = ensureDayRecord(user, today);
+              dayStats.earned = Math.max(0, dayStats.earned + (payload.reward - oldReward));
+            }
+            user.habits[idx] = { ...user.habits[idx], ...payload };
+          }
+          showToast("Habit updated!", "success");
+        } else {
+          user.habits.push({ id: uid("h"), ...payload });
+          showToast(`Added "${payload.title}" (+${payload.reward} min)`, "success");
+        }
+        saveDB();
+        closeModal("habitModal");
+        renderAll();
+      };
+
+      document.getElementById("topbarWalletPill").onclick = () => switchView("wallet");
+      document.getElementById("walletCustomMins").oninput = renderTimerUI;
+      document.getElementById("useMaxTimerBtn").onclick = () => {
+        const wallet = getWalletSummary(getCurrentUser());
+        document.getElementById("walletCustomMins").value = Math.max(1, wallet.spendable);
+        renderTimerUI();
+      };
+      document.getElementById("startTimerBtn").onclick = () => {
+        const mins = Number(document.getElementById("walletCustomMins").value);
+        const app = document.getElementById("walletAppSelect").value;
+        startScreenTimer(mins, app);
+      };
+      document.getElementById("pauseTimerBtn").onclick = pauseScreenTimer;
+      document.getElementById("resumeTimerBtn").onclick = resumeScreenTimer;
+      document.getElementById("stopTimerBtn").onclick = stopAndRefundTimer;
+
+      document.getElementById("logManualScreenBtn").onclick = () => {
+        const app = document.getElementById("manualAppInput").value.trim() || "Screen Time";
+        const mins = Number(document.getElementById("manualMinsInput").value);
+        if (!mins || mins <= 0) {
+          showToast("Enter valid minutes to deduct", "warn");
+          return;
+        }
+        if (spendScreenMinutes(mins, app)) {
+          document.getElementById("manualAppInput").value = "";
+          document.getElementById("manualMinsInput").value = "";
+          renderAll();
+          showToast(`Logged ${mins} min for ${app}`, "info");
+        }
+      };
+
+      document.getElementById("editGoalBtn").onclick = () => {
+        document.getElementById("dailyGoalInput").value = getCurrentUser().dailyGoal || 60;
+        openModal("goalModal");
+      };
+      document.getElementById("goalForm").onsubmit = (e) => {
+        e.preventDefault();
+        const user = getCurrentUser();
+        user.dailyGoal = Math.max(10, Number(document.getElementById("dailyGoalInput").value));
+        saveDB();
+        closeModal("goalModal");
+        renderAll();
+        showToast("Daily earn goal updated!", "success");
+      };
+
+      document.getElementById("parentChildSelect").onchange = (e) => {
+        selectedChildId = e.target.value;
+        renderFamilyView(getCurrentUser());
+      };
+
+      document.getElementById("saveParentLimitsBtn").onclick = () => {
+        const child = db.users.find(u => u.id === selectedChildId);
+        if (!child) return;
+        child.dailyCap = Math.max(15, Number(document.getElementById("parentMaxCapInput").value));
+        child.dailyGoal = Math.max(15, Number(document.getElementById("parentDailyGoalInput").value));
+        saveDB();
+        renderAll();
+        showToast(`Saved limits for ${child.name}`, "success");
+      };
+
+      function adjustChildBonus(sign) {
+        const child = db.users.find(u => u.id === selectedChildId);
+        if (!child) return;
+        let mins = Math.abs(Number(document.getElementById("bonusMinutesInput").value));
+        if (!mins || mins <= 0) {
+          showToast("Enter a positive number of minutes.", "warn");
+          return;
+        }
+        const today = getDateKey();
+        const rec = ensureDayRecord(child, today);
+        const currentRaw = Math.max(0, (rec.earned || 0) + (rec.bonus || 0) - (rec.used || 0));
+
+        if (sign < 0) {
+          if (currentRaw <= 0) {
+            showToast(`${child.name} already has 0 available minutes.`, "warn");
+            return;
+          }
+          mins = Math.min(mins, currentRaw);
+        }
+
+        const reason = document.getElementById("bonusReasonInput").value.trim() || (sign > 0 ? "Parent Bonus" : "Parent Adjustment");
+        rec.bonus = (rec.bonus || 0) + sign * mins;
+        child.logs.unshift({
+          id: uid("l"),
+          date: today,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          type: sign > 0 ? "bonus" : "spend",
+          label: `${sign > 0 ? "Parent bonus" : "Parent deduction"}: ${reason}`,
+          mins
+        });
+        saveDB();
+        document.getElementById("bonusReasonInput").value = "";
+        renderAll();
+        showToast(`${sign > 0 ? "+" : "-"}${mins} min applied to ${child.name}`, sign > 0 ? "success" : "info");
+      }
+
+      document.getElementById("awardBonusBtn").onclick = () => adjustChildBonus(1);
+      document.getElementById("deductBonusBtn").onclick = () => adjustChildBonus(-1);
+
+      document.getElementById("pinForm").onsubmit = (e) => {
+        e.preventDefault();
+        const val = document.getElementById("pinInput").value.trim();
+        if (val === db.parentPin) {
+          parentUnlocked = true;
+          closeModal("pinModal");
+          document.getElementById("pinInput").value = "";
+          renderFamilyView(getCurrentUser());
+          showToast("Parent controls unlocked!", "success");
+        } else {
+          showToast("Incorrect PIN (Demo PIN is 1234)", "warn");
+        }
+      };
+
+      document.getElementById("addFamilyMemberBtn").onclick = () => openModal("memberModal");
+      document.getElementById("memberForm").onsubmit = (e) => {
+        e.preventDefault();
+        const current = getCurrentUser();
+        const username = document.getElementById("memberUserInput").value.trim().toLowerCase();
+        if (db.users.some(u => u.username.toLowerCase() === username)) {
+          showToast("Username already exists!", "warn");
+          return;
+        }
+        const newUser = {
+          id: uid("u"),
+          name: document.getElementById("memberNameInput").value.trim(),
+          username,
+          email: `${username}@family.com`,
+          password: document.getElementById("memberPassInput").value,
+          role: "student",
+          family: current.family,
+          dailyCap: Number(document.getElementById("memberCapInput").value) || 90,
+          dailyGoal: Number(document.getElementById("memberGoalInput").value) || 60,
+          bestStreak: 0,
+          habits: [
+            { id: uid("h"), title: "Read 20 pages", category: "Study", reward: 20, icon: "📚" },
+            { id: uid("h"), title: "30-min outdoor activity", category: "Fitness", reward: 25, icon: "🏃" },
+            { id: uid("h"), title: "Tidy room", category: "Chores", reward: 15, icon: "🧹" }
+          ],
+          completions: {},
+          dailyStats: {},
+          logs: []
+        };
+        db.users.push(newUser);
+        selectedChildId = newUser.id;
+        saveDB();
+        closeModal("memberModal");
+        document.getElementById("memberForm").reset();
+        renderAll();
+        showToast(`Added ${newUser.name} to ${current.family}!`, "success");
+      };
+
+      document.getElementById("switchAccountBtn").onclick = openAccountModal;
+      document.getElementById("mobileSwitchBtn").onclick = openAccountModal;
+
+      function doLogout() {
+        db.currentUserId = null;
+        parentUnlocked = false;
+        saveDB();
+        closeModal("accountModal");
+        renderAll();
+      }
+      document.getElementById("logoutBtn").onclick = doLogout;
+      document.getElementById("modalLogoutBtn").onclick = doLogout;
+
+      document.getElementById("resetDemoBtn").onclick = () => {
+        if (confirm("Reset all data back to the initial sample family data?")) {
+          localStorage.removeItem(TIMER_KEY);
+          clearInterval(timerInterval);
+          timerInterval = null;
+          db = createSeedData();
+          saveDB();
+          parentUnlocked = false;
+          switchView("dashboard");
+          renderAll();
+          showToast("Sample data restored!", "info");
+        }
+      };
+
+      document.getElementById("tabLoginBtn").onclick = () => {
+        document.getElementById("tabLoginBtn").classList.add("active");
+        document.getElementById("tabRegisterBtn").classList.remove("active");
+        document.getElementById("loginForm").classList.remove("hidden");
+        document.getElementById("registerForm").classList.add("hidden");
+      };
+      document.getElementById("tabRegisterBtn").onclick = () => {
+        document.getElementById("tabRegisterBtn").classList.add("active");
+        document.getElementById("tabLoginBtn").classList.remove("active");
+        document.getElementById("registerForm").classList.remove("hidden");
+        document.getElementById("loginForm").classList.add("hidden");
+      };
+
+      document.getElementById("loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        const iden = document.getElementById("loginIdentity").value.trim().toLowerCase();
+        const pass = document.getElementById("loginPassword").value;
+        const found = db.users.find(u =>
+          (u.username.toLowerCase() === iden || u.email.toLowerCase() === iden) && u.password === pass
+        );
+        if (!found) {
+          showToast("Invalid username/email or password", "warn");
+          return;
+        }
+        db.currentUserId = found.id;
+        parentUnlocked = false;
+        saveDB();
+        switchView("dashboard");
+        renderAll();
+        showToast(`Welcome back, ${found.name}!`, "success");
+      };
+
+      document.getElementById("registerForm").onsubmit = (e) => {
+        e.preventDefault();
+        const username = document.getElementById("regUsername").value.trim().toLowerCase();
+        if (db.users.some(u => u.username.toLowerCase() === username)) {
+          showToast("Username already taken!", "warn");
+          return;
+        }
+        const newUser = {
+          id: uid("u"),
+          name: document.getElementById("regName").value.trim(),
+          username,
+          email: document.getElementById("regEmail").value.trim(),
+          password: document.getElementById("regPassword").value,
+          role: document.getElementById("regRole").value,
+          family: document.getElementById("regFamily").value.trim() || "My Family",
+          dailyCap: 120,
+          dailyGoal: 60,
+          bestStreak: 0,
+          habits: [
+            { id: uid("h"), title: "Read 20 pages", category: "Study", reward: 20, icon: "📚" },
+            { id: uid("h"), title: "Homework / Study 30 min", category: "Study", reward: 30, icon: "🧮" },
+            { id: uid("h"), title: "Outdoor walk or workout", category: "Fitness", reward: 25, icon: "🏃" },
+            { id: uid("h"), title: "Help with chores", category: "Chores", reward: 15, icon: "🧹" }
+          ],
+          completions: {},
+          dailyStats: {},
+          logs: []
+        };
+        db.users.push(newUser);
+        db.currentUserId = newUser.id;
+        parentUnlocked = false;
+        saveDB();
+        document.getElementById("registerForm").reset();
+        switchView("dashboard");
+        renderAll();
+        showToast(`Account created! Welcome, ${newUser.name}!`, "success");
+      };
+
+      document.getElementById("demoStudentBtn").onclick = () => {
+        db.currentUserId = "u_alex";
+        parentUnlocked = false;
+        saveDB();
+        switchView("dashboard");
+        renderAll();
+        showToast("Logged in as Alex (Student)", "success");
+      };
+
+      document.getElementById("demoParentBtn").onclick = () => {
+        db.currentUserId = "u_sarah";
+        parentUnlocked = false;
+        saveDB();
+        switchView("dashboard");
+        renderAll();
+        showToast("Logged in as Sarah (Parent)", "success");
+      };
+
+      /* ---------------- BOOT ---------------- */
+      const existingTimer = getTimerState();
+      if (existingTimer && existingTimer.isRunning) {
+        syncTimerElapsed(existingTimer);
+        if (existingTimer.remainingSeconds <= 0) {
+          saveTimerState(null);
+        } else {
+          saveTimerState(existingTimer);
+          runTimerLoop();
+        }
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+```
